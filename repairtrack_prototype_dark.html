@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RepairTrack Prototype</title>
+<style>
+:root{--navy:#142b45;--blue:#2864dc;--teal:#0d9488;--bg:#f4f7fb;--muted:#718096;--line:#e5eaf1;--white:#fff;--orange:#f59e0b;--green:#15966b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:#1e293b}
+header{border-bottom:1px solid var(--line);padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;color:var(--navy)}.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:0;padding:10px 14px;border-radius:9px;font-weight:650;cursor:pointer}nav button.active,nav button:hover{color:var(--blue)}
+main{max-width:1100px;margin:34px auto;padding:0 22px}.page{display:none}.page.active{display:block}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:30px;margin:8px 0;color:var(--navy)}.sub{margin:0 0 25px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.stat,.panel,.device-card,.tracking{border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 16px #1b36500a}
+.stat small{font-weight:600}.stat strong{display:block;font-size:28px;margin-top:9px;color:var(--navy)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}.section-head h2{font-size:18px;margin:0;color:var(--navy)}
+.search{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:210px;font:inherit}
+.device-list{display:grid;gap:12px}.device-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px}.device-info{display:flex;align-items:center;gap:14px}.device-icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:23px}.device-card h3{margin:0 0 5px;font-size:15px}.device-card p{margin:0;font-size:13px}
+.pill{display:inline-flex;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}.pill.orange{color:#a66a00}.pill.green{color:#137b59}.pill.teal{color:#087e75}
+button.primary{border:0;padding:12px 17px;border-radius:10px;font-weight:750;cursor:pointer}button.primary:hover{background:#1d4fbd}button.secondary{border:0;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{margin-bottom:17px}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:8px;color:#334155}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #dce3ec;border-radius:10px;font:inherit;background:white}.field textarea{min-height:86px;resize:vertical}
+.status-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.status-option{border:1px solid var(--line);border-radius:11px;padding:13px;text-align:left;cursor:pointer;font-weight:700;color:#334155}.status-option.selected{border:2px solid var(--blue);color:var(--blue)}
+.hidden{display:none!important}.notice{border:1px solid #f6d48e;padding:15px;border-radius:12px;margin:12px 0;font-size:14px}
+.tracking{max-width:650px;margin:20px auto;padding:26px}.tracking-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}.tracking-top h2{margin:0;color:var(--navy)}.tracking-device{display:flex;gap:14px;align-items:center;margin:22px 0}.tracking-device .device-icon{width:54px;height:54px}
+.current-label{font-size:11px;font-weight:850;letter-spacing:1px;margin:22px 0 9px}.current-status{padding:14px;border-radius:12px;font-weight:800}
+.timeline{display:flex;align-items:center;gap:5px;margin:23px 0}.step{height:6px;flex:1;border-radius:5px}.step.done{background:var(--teal)}
+.info-box{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:15px}.info-box h3{font-size:14px;margin:0 0 8px}.info-box p{font-size:14px;line-height:1.5;margin:0}
+.approval{border:1px solid #f3cc76;border-radius:12px;padding:17px;margin-top:16px}.approval strong{color:#8b5a00}.approval p{margin:8px 0;font-size:14px}
+.last-updated{font-size:12px;margin-top:20px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;display:none;z-index:10}
+footer{text-align:center;font-size:12px;padding:30px}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}nav{width:100%}nav button{padding:9px 10px;font-size:12px}main{margin:24px auto}.stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.device-card{align-items:flex-start;flex-direction:column}.device-card .primary{width:100%}.search{min-width:0;width:100%}.section-head{align-items:flex-start;flex-direction:column}.tracking{padding:18px}}
+
+
+/* Dark slate + blue palette: no white surfaces and no dark-green theme */
+:root{
+  --navy:#e2e8f0;
+  --blue:#3b82f6;
+  --teal:#38bdf8;
+  --bg:#111827;
+  --muted:#9ca3af;
+  --line:#374151;
+  --white:#1f2937;
+  --orange:#fbbf24;
+  --green:#34d399;
+}
+body{background:#111827;color:#e5e7eb}
+header{background:#1f2937;border-bottom:1px solid #374151;color:#f9fafb}
+.brand,h1,.stat strong,.section-head h2,.tracking-top h2{color:#f3f4f6}
+nav button{color:#cbd5e1}
+nav button.active,nav button:hover{background:#1e3a8a;color:#dbeafe}
+.eyebrow{color:#60a5fa}
+.sub,.device-card p,.info-box p,.last-updated{color:#9ca3af}
+.stat,.panel,.device-card,.tracking,.info-box{
+  background:#1f2937;border-color:#374151;color:#e5e7eb;
+  box-shadow:0 4px 18px #03071255
+}
+.search,.field input,.field select,.field textarea{
+  background:#111827;color:#f3f4f6;border-color:#4b5563
+}
+.search::placeholder,.field input::placeholder,.field textarea::placeholder{color:#6b7280}
+.field label,.device-card h3,.info-box h3{color:#e5e7eb}
+.device-icon{background:#1e3a8a;color:#dbeafe}
+.pill{background:#1e3a8a;color:#bfdbfe}
+.pill.orange{background:#78350f;color:#fde68a}
+.pill.green{background:#064e3b;color:#a7f3d0}
+.pill.teal{background:#164e63;color:#a5f3fc}
+button.primary{background:#2563eb;color:#fff}
+button.primary:hover{background:#1d4ed8}
+button.secondary{background:#374151;color:#e5e7eb}
+.status-option{background:#1f2937;border-color:#4b5563;color:#e5e7eb}
+.status-option.selected{background:#1e3a8a;border-color:#3b82f6;color:#dbeafe}
+.notice{background:#422006;border-color:#92400e;color:#fde68a}
+.current-status{background:#164e63;color:#a5f3fc}
+.step{background:#4b5563}
+.step.done{background:#38bdf8}
+.approval{background:#422006;border-color:#92400e;color:#fde68a}
+.approval strong{color:#fde68a}
+.approval p{color:#fcd34d}
+.tracking-top{border-bottom-color:#374151}
+.toast{background:#030712;color:#f9fafb}
+footer{color:#6b7280}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">↻</div>RepairTrack</div>
+  <nav>
+    <button class="active" data-page="dashboard">Dashboard</button>
+    <button data-page="update">Update Status</button>
+    <button data-page="customer">Customer Tracking</button>
+  </nav>
+</header>
+<main>
+  <section id="dashboard" class="page active">
+    <div class="eyebrow">Teknisyen Paneli</div>
+    <h1>Günaydın, Mustafa 👋</h1>
+    <p class="sub">Onarım sürecini yönetin ve müşterilerinizi hızlı durum güncellemeleriyle bilgilendirin.</p>
+    <div class="stats">
+      <div class="stat"><small>Devam Eden Onarımlar</small><strong id="activeCount">3</strong></div>
+      <div class="stat"><small>Onay Bekleyen</small><strong id="approvalCount">1</strong></div>
+      <div class="stat"><small>Teslime Hazır</small><strong id="readyCount">1</strong></div>
+    </div>
+    <div class="section-head"><h2>Son Onarım Kayıtları</h2><input class="search" id="searchInput" placeholder="Müşteri veya cihaz ara..." /></div>
+    <div class="device-list" id="deviceList"></div>
+  </section>
+
+  <section id="update" class="page">
+    <div class="eyebrow">Hızlı Güncelleme</div>
+    <h1>Onarım Durumunu Güncelle</h1>
+    <p class="sub">Bir cihaz seçin ve mevcut durumu en iyi açıklayan aşamayı belirleyin.</p>
+    <div class="panel">
+      <div class="field"><label for="deviceSelect">Onarım Kaydı</label><select id="deviceSelect"></select></div>
+      <div class="field"><label>Mevcut Aşama</label>
+        <div class="status-options" id="statusOptions">
+          <button class="status-option selected" data-status="Sırada">1 · Sırada</button>
+          <button class="status-option" data-status="Under Inspection & Onay Bekliyor">2 · İnceleniyor / Onay Bekliyor</button>
+          <button class="status-option" data-status="Parça Bekliyor / In Repair">3 · Parça Bekliyor / Onarımda</button>
+          <button class="status-option" data-status="Teslime Hazır">4 · Teslime Hazır</button>
+        </div>
+      </div>
+      <div class="field"><label for="reason">Bekleme nedeni / Ek bilgi (isteğe bağlı)</label><textarea id="reason" placeholder="Örnek: Yedek ekranın gelmesi bekleniyor."></textarea></div>
+      <div class="field"><label for="nextAction">Müşterinin Yapması Gereken</label>
+        <select id="nextAction"><option>Şu anda yapmanız gereken bir işlem yok. Lütfen bekleyin.</option><option>Lütfen onaylamak veya reddetmek için yanıt verin.</option><option>Cihazınızı çalışma saatleri içinde teslim alabilirsiniz.</option></select>
+      </div>
+      <div id="approvalFields" class="notice hidden">
+        <strong>Müşteri Onay Bilgileri</strong>
+        <div class="form-grid" style="margin-top:12px">
+          <div class="field"><label for="repairWork">Önerilen işlem</label><input id="repairWork" placeholder="Örn. Şarj soketi değişimi"></div>
+          <div class="field"><label for="repairPrice">Belirtilen ücret</label><input id="repairPrice" placeholder="Örn. 850 TL"></div>
+        </div>
+      </div>
+      <button class="primary" id="sendUpdate">Güncellemeyi Gönder</button>
+      <span style="color:#718096;font-size:12px;margin-left:10px">Yalnızca prototiptir — gerçek SMS veya WhatsApp mesajı gönderilmez.</span>
+    </div>
+  </section>
+
+  <section id="customer" class="page">
+    <div class="eyebrow" style="text-align:center">Müşteri Ekranı</div>
+    <h1 style="text-align:center">Onarımınızı Takip Edin</h1>
+    <p class="sub" style="text-align:center">Dükkânı aramanıza gerek kalmadan cihazınızın en güncel durumunu görüntüleyin.</p>
+    <div class="tracking">
+      <div class="tracking-top"><h2>RepairTrack</h2><span style="font-size:12px;color:#718096">● Canlı demo</span></div>
+      <div class="tracking-device"><div class="device-icon">📱</div><div><strong id="customerDevice">iPhone 12</strong><p id="customerName" style="color:#718096;margin:5px 0 0;font-size:13px">Müşteri: Ayşe Yılmaz</p></div></div>
+      <div class="current-label">MEVCUT DURUM</div>
+      <div class="current-status" id="customerStatus">Under Inspection & Onay Bekliyor</div>
+      <div class="timeline" id="timeline"><div class="step done"></div><div class="step done"></div><div class="step"></div><div class="step"></div></div>
+      <div id="approvalCard" class="approval">
+        <strong>⚠ Onayınız Gerekiyor</strong>
+        <p><b>Önerilen işlem:</b> <span id="customerWork">Şarj soketi değişimi</span></p>
+        <p><b>Belirtilen ücret:</b> <span id="customerPrice">850 TL</span></p>
+        <p>Önerilen onarımı onaylamak veya reddetmek için lütfen teknik servisin mesajını yanıtlayın.</p>
+      </div>
+      <div class="info-box"><h3>Cihazım neden bu aşamada?</h3><p id="customerReason">Cihazınız inceleniyor. İşleme devam etmeden önce onayınız gerekirse sizinle iletişime geçeceğiz.</p></div>
+      <div class="info-box"><h3>Şimdi ne yapmalıyım?</h3><p id="customerAction">Lütfen onaylamak veya reddetmek için yanıt verin.</p></div>
+      <div class="last-updated">◷ Son güncelleme: <span id="updatedAt">Bugün 12:30</span></div>
+    </div>
+  </section>
+</main>
+<footer>RepairTrack · Arayüz Prototipi · Örnek kayıtlar</footer>
+<div class="toast" id="toast">Durum başarıyla güncellendi!</div>
+<script>
+const records = [
+ {id:"RT-014",name:"Ayşe Yılmaz",device:"iPhone 12",status:"Under Inspection & Onay Bekliyor",reason:"Cihazınız inceleniyor. Şarj soketinin değiştirilmesi gerekebilir.",action:"Lütfen onaylamak veya reddetmek için yanıt verin.",work:"Şarj soketi değişimi",price:"850 TL",updated:"Bugün 12:30"},
+ {id:"RT-015",name:"Mehmet Kaya",device:"Samsung A52",status:"Parça Bekliyor / In Repair",reason:"Tedarikçiden yedek ekranın gelmesi bekleniyor.",action:"Şu anda yapmanız gereken bir işlem yok. Lütfen bekleyin.",work:"Ekran değişimi",price:"1,500 TL",updated:"Bugün 11:15"},
+ {id:"RT-016",name:"Zeynep Demir",device:"iPhone 11",status:"Teslime Hazır",reason:"Onarım ve son kontroller tamamlandı.",action:"Cihazınızı çalışma saatleri içinde teslim alabilirsiniz.",work:"Batarya değişimi",price:"700 TL",updated:"Bugün 09:40"}
+];
+let selectedId = records[0].id;
+let selectedStatus = records[0].status;
+const $ = id => document.getElementById(id);
+function shortStatus(s){return s==="Under Inspection & Onay Bekliyor"?"Onay Bekliyor":s==="Parça Bekliyor / In Repair"?"Parça Bekliyor":s}
+function statusClass(s){return s.includes("Teslime Hazır")?"green":s.includes("Parça Bekliyor")?"orange":s.includes("İnceleniyor")?"teal":""}
+function renderDashboard(){
+ const list=$("deviceList"); list.innerHTML="";
+ const query=$("searchInput").value.toLowerCase();
+ records.filter(r=>(r.name+" "+r.device+" "+r.id).toLowerCase().includes(query)).forEach(r=>{
+  const item=document.createElement("div");item.className="device-card";
+  item.innerHTML=`<div class="device-info"><div class="device-icon">📱</div><div><h3>${r.device} <span style="color:#94a3b8;font-weight:500">· ${r.id}</span></h3><p>${r.name}</p><div style="margin-top:9px"><span class="pill ${statusClass(r.status)}">${shortStatus(r.status)}</span></div></div></div><button class="primary" data-edit="${r.id}">Durumu Güncelle</button>`;
+  list.appendChild(item);
+ });
+ list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{selectedId=b.dataset.edit;loadRecord();showPage("update")}));
+ $("activeCount").textContent=records.filter(r=>!r.status.includes("Teslime Hazır")).length;
+ $("approvalCount").textContent=records.filter(r=>r.status.includes("Onay")).length;
+ $("readyCount").textContent=records.filter(r=>r.status.includes("Teslime Hazır")).length;
+}
+function loadSelect(){
+ $("deviceSelect").innerHTML=records.map(r=>`<option value="${r.id}">${r.id} — ${r.device} (${r.name})</option>`).join("");
+ $("deviceSelect").value=selectedId;loadRecord();
+}
+function loadRecord(){
+ const r=records.find(x=>x.id===selectedId);if(!r)return;
+ $("deviceSelect").value=r.id;selectedStatus=r.status;
+ document.querySelectorAll(".status-option").forEach(b=>b.classList.toggle("selected",b.dataset.status===selectedStatus));
+ $("reason").value=r.reason;$("nextAction").value=r.action;
+ $("repairWork").value=r.work;$("repairPrice").value=r.price;
+ $("approvalFields").classList.toggle("hidden",!selectedStatus.includes("Onay"));
+}
+function renderCustomer(){
+ const r=records.find(x=>x.id===selectedId)||records[0];
+ $("customerDevice").textContent=r.device;$("customerName").textContent="Müşteri: "+r.name+" · "+r.id;
+ $("customerStatus").textContent=r.status;$("customerReason").textContent=r.reason||"Henüz ek bilgi girilmedi.";
+ $("customerAction").textContent=r.action;$("updatedAt").textContent=r.updated;
+ $("customerWork").textContent=r.work||"—";$("customerPrice").textContent=r.price||"—";
+ $("approvalCard").classList.toggle("hidden",!r.status.includes("Onay"));
+ const stages=["Sırada","Under Inspection & Onay Bekliyor","Parça Bekliyor / In Repair","Teslime Hazır"];
+ const index=stages.indexOf(r.status);
+ $("timeline").innerHTML=stages.map((s,i)=>`<div class="step ${i<=index?"done":""}" title="${s}"></div>`).join("");
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="update")loadRecord();if(id==="customer")renderCustomer();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll(".status-option").forEach(b=>b.addEventListener("click",()=>{
+ selectedStatus=b.dataset.status;
+ document.querySelectorAll(".status-option").forEach(x=>x.classList.toggle("selected",x===b));
+ $("approvalFields").classList.toggle("hidden",!selectedStatus.includes("Onay"));
+ if(selectedStatus.includes("Onay"))$("nextAction").value="Lütfen onaylamak veya reddetmek için yanıt verin.";
+ else if(selectedStatus.includes("Teslime Hazır"))$("nextAction").value="Cihazınızı çalışma saatleri içinde teslim alabilirsiniz.";
+ else $("nextAction").value="Şu anda yapmanız gereken bir işlem yok. Lütfen bekleyin.";
+}));
+$("deviceSelect").addEventListener("change",e=>{selectedId=e.target.value;loadRecord()});
+$("sendUpdate").addEventListener("click",()=>{
+ const r=records.find(x=>x.id===selectedId);if(!r)return;
+ r.status=selectedStatus;r.reason=$("reason").value.trim();r.action=$("nextAction").value;
+ r.work=$("repairWork").value.trim();r.price=$("repairPrice").value.trim();
+ r.updated=new Date().toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+ renderDashboard();renderCustomer();
+ const toast=$("toast");toast.style.display="block";setTimeout(()=>toast.style.display="none",2200);
+});
+$("searchInput").addEventListener("input",renderDashboard);
+loadSelect();renderDashboard();renderCustomer();
+</script>
+</body>
+</html>
